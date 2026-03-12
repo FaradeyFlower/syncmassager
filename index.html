@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Glass Messenger</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #240b36, #4a00e0, #8e2de2);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .chat-container {
+            width: calc(100% - 40px);
+            height: calc(100% - 40px);
+            max-width: 1400px;
+            display: flex;
+            flex-direction: row;
+            position: relative;
+            background: rgba(20, 20, 35, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .chat-list-area {
+            width: 350px;
+            min-width: 300px;
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 10;
+            position: relative;
+        }
+
+        .chat-area {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            background: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-placeholder {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 18px;
+        }
+
+        .chat-placeholder-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-header {
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 70px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .header-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .header-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .typing-status {
+            font-size: 12px;
+            color: #00f2fe;
+            height: 15px;
+            transition: 0.2s;
+            opacity: 0;
+            font-weight: 500;
+        }
+
+        .typing-status.active {
+            opacity: 1;
+        }
+
+        .btn-small {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .btn-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 242, 254, 0.5);
+        }
+
+        .back-btn {
+            display: none;
+            background: transparent;
+            color: #fff;
+            font-size: 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .overlay-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .box {
+            background: rgba(30, 30, 45, 0.7);
+            padding: 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(20px);
+        }
+
+        .box h2 {
+            margin-bottom: 25px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 24px;
+        }
+
+        .box input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 16px;
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .box input[type="text"]:focus {
+            border-color: #00f2fe;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        .box button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 242, 254, 0.5);
+        }
+
+        .btn-cancel {
+            background: linear-gradient(45deg, #ff0844 0%, #ffb199 100%) !important;
+            box-shadow: 0 5px 15px rgba(255, 8, 68, 0.3) !important;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .search-bar {
+            padding: 15px;
+            background: transparent;
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            outline: none;
+            color: white;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .search-bar input:focus {
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .chats-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            background: transparent;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .chat-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-item.active-chat {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #00f2fe;
+        }
+
+        .chat-item-info {
+            flex: 1;
+            margin-left: 15px;
+            overflow: hidden;
+        }
+
+        .chat-item-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: #fff;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chat-item-time {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: normal;
+        }
+
+        .chat-item-lastmsg {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 30px;
+        }
+
+        .unread-badge {
+            position: absolute;
+            right: 15px;
+            bottom: 12px;
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 12px;
+            font-weight: bold;
+            min-width: 22px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px 10%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+            position: relative;
+        }
+
+        .date-separator {
+            align-self: center;
+            background: rgba(0, 0, 0, 0.4);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin: 15px 0;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(5px);
+        }
+
+        .message-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            width: 100%;
+            position: relative;
+        }
+
+        .message-row.my-row {
+            justify-content: flex-end;
+        }
+
+        .message-row.other-row {
+            justify-content: flex-start;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .avatar-small {
+            width: 35px;
+            height: 35px;
+        }
+
+        .message {
+            cursor: pointer;
+            max-width: 70%;
+            padding: 10px 14px 22px 14px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            position: relative;
+            min-width: 100px;
+            transition: filter 0.3s, transform 0.2s;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .message.my-message {
+            background: linear-gradient(135deg, #f857a6 0%, #ff5858 100%);
+            border-bottom-right-radius: 4px;
+            color: white;
+        }
+
+        .message.other-message {
+            background: rgba(30, 30, 45, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom-left-radius: 4px;
+            color: #fff;
+        }
+
+        .chat-link {
+            color: #00f2fe;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+            border-bottom: 1px dashed rgba(0, 242, 254, 0.5);
+        }
+
+        .chat-link:hover {
+            text-shadow: 0 0 5px rgba(0, 242, 254, 0.5);
+            border-bottom: 1px solid #00f2fe;
+        }
+
+        .my-message .chat-link {
+            color: #fff;
+            border-bottom-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .my-message .chat-link:hover {
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+            border-bottom-color: #fff;
+        }
+
+        .chat-code {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 13.5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #00f2fe;
+        }
+
+        .my-message .chat-code {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+
+        .add-reaction-btn {
+            position: absolute;
+            bottom: 5px;
+            right: -30px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            cursor: pointer;
+            opacity: 0;
+            transition: 0.2s;
+            backdrop-filter: blur(5px);
+        }
+
+        .my-message .add-reaction-btn {
+            right: auto;
+            left: -30px;
+        }
+
+        .message-row:hover .add-reaction-btn {
+            opacity: 1;
+            right: -35px;
+        }
+
+        .message-row.my-row:hover .add-reaction-btn {
+            right: auto;
+            left: -35px;
+        }
+
+        .add-reaction-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .reactions-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+            margin-bottom: -10px;
+        }
+
+        .reaction-badge {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2px 6px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .reaction-badge:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .reaction-badge.reacted {
+            background: rgba(0, 242, 254, 0.2);
+            border-color: #00f2fe;
+            color: #00f2fe;
+        }
+
+        .my-message .reaction-badge.reacted {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+            color: white;
+        }
+
+        .reaction-picker {
+            position: absolute;
+            z-index: 1000;
+            background: rgba(20, 20, 35, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 5px 10px;
+            display: none;
+            gap: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(20px);
+        }
+
+        .reaction-picker span {
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .reaction-picker span:hover {
+            transform: scale(1.3) translateY(-2px);
+        }
+
+        .message img.regular-img {
+            max-width: 100%;
+            border-radius: 12px;
+            cursor: zoom-in;
+            outline: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 5px;
+            transition: 0.2s;
+        }
+
+        .message img.regular-img:hover {
+            filter: brightness(1.1);
+        }
+
+        .message video {
+            max-width: 100%;
+            border-radius: 12px;
+            cursor: pointer;
+            outline: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 5px;
+        }
+
+        .group-sender-name {
+            font-size: 12px;
+            color: #00f2fe;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .reply-block {
+            border-left: 3px solid #fff;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 6px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .my-message .reply-block {
+            border-left-color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .other-message .reply-block {
+            border-left-color: #00f2fe;
+        }
+
+        .reply-name {
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 3px;
+            color: inherit;
+            opacity: 0.9;
+        }
+
+        .other-message .reply-name {
+            color: #00f2fe;
+        }
+
+        .reply-text {
+            color: inherit;
+            opacity: 0.8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        .edited-tag {
+            font-size: 10px;
+            opacity: 0.6;
+            font-style: italic;
+            margin-left: 5px;
+        }
+
+        .message-info {
+            position: absolute;
+            bottom: 5px;
+            right: 10px;
+            font-size: 10px;
+            opacity: 0.7;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 500;
+        }
+
+        .tick {
+            font-size: 12px;
+        }
+
+        .tick.read {
+            color: #00f2fe;
+            text-shadow: 0 0 5px rgba(0, 242, 254, 0.5);
+        }
+
+        .my-message .tick.read {
+            color: #fff;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+        }
+
+        .chat-input-area {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 10%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 20;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            flex-shrink: 0;
+        }
+
+        .action-banner {
+            position: absolute;
+            top: -55px;
+            left: 0;
+            right: 0;
+            background: rgba(20, 20, 35, 0.9);
+            padding: 8px 10%;
+            height: 55px;
+            font-size: 13px;
+            color: #fff;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: 0.3s;
+        }
+
+        .action-banner.loading-mode {
+            border-left: 4px solid #ffb199 !important;
+            background: rgba(40, 20, 35, 0.95);
+        }
+
+        .action-banner-content {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-left: 3px solid #00f2fe;
+            padding-left: 10px;
+            transition: 0.3s;
+        }
+
+        .action-banner.loading-mode .action-banner-content {
+            border-left-color: transparent;
+            padding-left: 0;
+        }
+
+        .action-banner-title {
+            font-weight: bold;
+            font-size: 13px;
+            color: #00f2fe;
+            transition: 0.3s;
+        }
+
+        .action-banner.loading-mode .action-banner-title {
+            color: #ffb199;
+        }
+
+        .action-banner-text {
+            color: rgba(255, 255, 255, 0.6);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        .close-action {
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: bold;
+            font-size: 18px;
+            padding: 5px;
+            transition: 0.2s;
+        }
+
+        .file-btn {
+            font-size: 22px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.6);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .panel-toggle-btn {
+            font-size: 15px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 6px 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            outline: none;
+            font-size: 15px;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .action-btn {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .action-btn.recording {
+            background: linear-gradient(45deg, #ff0844, #ffb199);
+            box-shadow: 0 5px 15px rgba(255, 8, 68, 0.3);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .context-menu {
+            position: absolute;
+            background: rgba(20, 20, 35, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        .context-menu div {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #fff;
+            transition: 0.2s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .context-menu .delete {
+            color: #ff5858;
+        }
+
+        .popup-panel {
+            position: absolute;
+            bottom: 100%;
+            left: 5%;
+            right: 5%;
+            background: rgba(20, 20, 35, 0.9);
+            border-radius: 16px 16px 0 0;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            height: 350px;
+            overflow: hidden;
+            z-index: 15;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: none;
+            backdrop-filter: blur(20px);
+        }
+
+        .gif-search-input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            outline: none;
+            font-size: 15px;
+            background: transparent;
+            color: white;
+        }
+
+        .gif-search-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .gif-results {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 8px;
+        }
+
+        .gif-result-img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .emoji-results {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+            gap: 12px;
+        }
+
+        .emoji-item {
+            font-size: 26px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            user-select: none;
+        }
+
+        .emoji-item:hover {
+            transform: scale(1.3);
+        }
+
+        .pic-header {
+            padding: 10px;
+            background: rgba(0, 242, 254, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            color: #00f2fe;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .music-results {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .music-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .music-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #00f2fe;
+            transform: translateX(5px);
+        }
+
+        .music-cover {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .mov-cover {
+            width: 90px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .music-info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .music-title {
+            font-weight: bold;
+            color: #fff;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .music-artist {
+            color: #00f2fe;
+            font-size: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .image-viewer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(15px);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-viewer-toolbar {
+            position: absolute;
+            top: 20px;
+            display: flex;
+            gap: 15px;
+            z-index: 10000;
+        }
+
+        .image-viewer-toolbar button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 20px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-viewer-toolbar button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .image-viewer-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #viewerImage {
+            max-width: 90vw;
+            max-height: 90vh;
+            transition: transform 0.2s ease-out;
+            cursor: grab;
+            user-select: none;
+            border-radius: 8px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.8);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* --- ИНЛАЙН ПЛЕЕР В ЧАТЕ (ДЛЯ МУЗЫКИ И ВОЙСОВ) --- */
+        .custom-audio-player {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 8px 12px;
+            border-radius: 14px;
+            margin-top: 5px;
+            width: 260px;
+            backdrop-filter: blur(10px);
+        }
+
+        .my-message .custom-audio-player {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .cap-cover {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+            background: #1a1a2e;
+        }
+
+        .cap-play-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 242, 254, 0.4);
+            border: none;
+            color: white;
+            font-size: 14px;
+            padding-left: 2px;
+            flex-shrink: 0;
+            transition: 0.2s;
+        }
+
+        .cap-play-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .cap-play-btn.playing {
+            padding-left: 0;
+            font-size: 12px;
+            background: linear-gradient(135deg, #ff0844, #ffb199);
+            box-shadow: 0 2px 10px rgba(255, 8, 68, 0.4);
+        }
+
+        .my-message .cap-play-btn {
+            background: #fff;
+            color: #00f2fe;
+            box-shadow: 0 2px 10px rgba(255, 255, 255, 0.4);
+        }
+
+        .my-message .cap-play-btn.playing {
+            color: #ff5858;
+        }
+
+        .cap-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .cap-titles {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .cap-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+
+        .cap-artist {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1;
+        }
+
+        .my-message .cap-artist {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* --- ГЛОБАЛЬНЫЙ ПЛЕЕР В САЙДБАРЕ --- */
+        .global-player {
+            display: none;
+            background: rgba(0, 0, 0, 0.4);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .global-player.active {
+            display: flex;
+        }
+
+        .gp-cover {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            object-fit: cover;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .gp-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .gp-title {
+            font-weight: 600;
+            font-size: 13px;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .gp-artist {
+            font-size: 11px;
+            color: #00f2fe;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .gp-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gp-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            outline: none;
+        }
+
+        .gp-btn:hover {
+            transform: scale(1.2);
+            color: #ff5858;
+        }
+
+        .gp-play-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 242, 254, 0.4);
+            border: none;
+            color: white;
+            font-size: 14px;
+            padding-left: 2px;
+            transition: 0.2s;
+        }
+
+        .gp-play-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .gp-play-btn.playing {
+            padding-left: 0;
+            font-size: 12px;
+            background: linear-gradient(135deg, #ff0844, #ffb199);
+            box-shadow: 0 2px 10px rgba(255, 8, 68, 0.4);
+        }
+
+        .gp-timeline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .gp-progress {
+            height: 100%;
+            width: 0%;
+            background: #00f2fe;
+            transition: width 0.1s linear;
+            position: relative;
+        }
+
+        /* --- СТИЛИ ДЛЯ ВИДЕО-ФАСАДА В ЧАТЕ --- */
+        .video-facade {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 16/9;
+            border-radius: 16px;
+            margin-top: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            background-color: #000;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .video-facade:hover {
+            transform: translateY(-2px);
+            border-color: #00f2fe;
+            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.2);
+        }
+
+        .video-facade::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(20, 20, 35, 0.9) 0%, rgba(20, 20, 35, 0.2) 50%, rgba(20, 20, 35, 0.6) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .facade-play {
+            position: relative;
+            z-index: 2;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0, 242, 254, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 20px;
+            padding-left: 3px;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+            transition: 0.3s;
+            pointer-events: none;
+        }
+
+        .video-facade:hover .facade-play {
+            transform: scale(1.15);
+            background: #00f2fe;
+        }
+
+        .facade-info {
+            position: absolute;
+            bottom: 12px;
+            left: 15px;
+            right: 15px;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            pointer-events: none;
+        }
+
+        .facade-title {
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .facade-badge {
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            z-index: 2;
+            background: rgba(255, 8, 68, 0.8);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 6px;
+            backdrop-filter: blur(5px);
+            pointer-events: none;
+        }
+
+        /* --- КНОПКА ЗАПУСКА КИНОЗАЛА --- */
+        .btn-wp-start {
+            display: block;
+            text-align: center;
+            background: linear-gradient(45deg, #00f2fe, #4facfe);
+            color: #fff;
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 8px;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .btn-wp-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 242, 254, 0.5);
+        }
+
+        /* --- КРАСИВЫЙ РЕЖИМ КИНОТЕАТРА (СВЕРХУ НАД ЧАТОМ) --- */
+        .cinema-mode-layer {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 55%;
+            background: rgba(10, 10, 15, 0.95);
+            border-bottom: 2px solid #00f2fe;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+            z-index: 15;
+            flex-shrink: 0;
+            position: relative;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .cinema-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: linear-gradient(90deg, rgba(0, 242, 254, 0.1), transparent);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .cinema-title {
+            font-weight: bold;
+            font-size: 14px;
+            color: #00f2fe;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cinema-title-dot {
+            width: 8px;
+            height: 8px;
+            background: #ff0844;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff0844;
+            animation: pulse 2s infinite;
+        }
+
+        .cinema-close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cinema-close-btn:hover {
+            background: rgba(255, 88, 88, 0.8);
+            transform: scale(1.1);
+        }
+
+        .cinema-content {
+            display: flex;
+            flex-direction: row;
+            height: calc(100% - 40px);
+        }
+
+        /* Область для фильма (Максимум места) */
+        .cinema-main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #000;
+        }
+
+        .cinema-video-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 0;
+            /* Убрал отступы чтобы видео было больше */
+        }
+
+        /* Компактный пульт управления снизу от фильма */
+        .cinema-compact-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 8px;
+            background: #0a0a0f;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            height: 45px;
+        }
+
+        .cc-btn {
+            padding: 5px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .cc-btn.play {
+            background: rgba(0, 242, 254, 0.2);
+            border: 1px solid #00f2fe;
+            color: #00f2fe;
+        }
+
+        .cc-btn.play:hover {
+            background: rgba(0, 242, 254, 0.4);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+        }
+
+        .cc-btn.pause {
+            background: rgba(255, 177, 153, 0.2);
+            border: 1px solid #ffb199;
+            color: #ffb199;
+        }
+
+        .cc-btn.pause:hover {
+            background: rgba(255, 177, 153, 0.4);
+            box-shadow: 0 0 15px rgba(255, 177, 153, 0.4);
+        }
+
+        .cc-btn.sync {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: #fff;
+        }
+
+        .cc-btn.sync:hover {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Боковая панель зрителей */
+        .cinema-sidebar {
+            width: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cinema-viewers-header {
+            padding: 10px 15px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .cinema-viewers-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .cinema-viewer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cinema-viewer img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+        }
+
+        .cinema-viewer-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cinema-viewer-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 120px;
+        }
+
+        .cinema-viewer-time {
+            font-size: 10px;
+            color: #00f2fe;
+            font-family: monospace;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+
+<body onclick="hideContextMenu(); closeAllPanels(); hideReactionPicker();">
+
+    <div class="chat-container">
+        <!-- ОКНО ВХОДА -->
+        <div class="overlay-screen" id="loginScreen">
+            <div class="box">
+                <h2
+                    style="background: -webkit-linear-gradient(45deg, #00f2fe, #4facfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    NEON CHAT</h2>
+                <input type="text" id="usernameInput" placeholder="Ваш никнейм..." autocomplete="off"
+                    onkeypress="handleLoginPress(event)">
+                <button onclick="login()">Ворваться в киберпространство</button>
+            </div>
+        </div>
+
+        <div class="overlay-screen" id="mediaPreviewScreen" style="display: none;">
+            <div class="box">
+                <h3 style="margin-bottom: 20px; color:#fff;" id="previewTitle">Анализ медиафайла...</h3>
+                <img id="previewImage" src=""
+                    style="max-width: 100%; max-height: 250px; border-radius: 12px; display: none; margin: 0 auto;">
+                <video id="previewVideo" controls
+                    style="max-width: 100%; max-height: 250px; border-radius: 12px; display: none; margin: 0 auto;"></video>
+                <div class="btn-row">
+                    <button class="btn-cancel" onclick="cancelMedia()">Отмена</button>
+                    <button onclick="confirmSendMedia()">Загрузить</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="imageViewer" class="image-viewer-overlay" style="display: none;" onclick="closeImageViewer()">
+            <div class="image-viewer-toolbar" onclick="event.stopPropagation()">
+                <button onclick="zoomOut()" title="Уменьшить">➖</button>
+                <button onclick="zoomIn()" title="Увеличить">➕</button>
+                <button onclick="rotateImg()" title="Повернуть на 90°">🔄</button>
+                <button onclick="closeImageViewer()" style="background: rgba(255, 88, 88, 0.8);"
+                    title="Закрыть">✖</button>
+            </div>
+            <div class="image-viewer-container" onclick="event.stopPropagation()">
+                <img id="viewerImage" src="" alt="Full Screen">
+            </div>
+        </div>
+
+        <!-- СПИСОК ЧАТОВ -->
+        <div class="chat-list-area" id="chatListArea">
+            <div class="chat-header">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <img id="myAvatar" class="avatar-small"
+                        style="border-radius:50%; border: 2px solid rgba(255,255,255,0.2);" src="">
+                    <span style="font-weight:700; color:#fff; font-size: 15px;" id="myNameDisplay"></span>
+                </div>
+                <div style="display:flex; gap: 8px;">
+                    <button class="btn-small" onclick="joinGroupPrompt()">+ Группа</button>
+                    <button class="btn-small" style="background: rgba(255,255,255,0.1); box-shadow: none;"
+                        onclick="logout()">✖</button>
+                </div>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="searchUserInput" placeholder="Найти сигнал..." autocomplete="off"
+                    onkeypress="handleSearchPress(event)">
+            </div>
+            <div class="chats-wrapper" id="chatsWrapper"></div>
+
+            <!-- ГЛОБАЛЬНЫЙ ПЛЕЕР -->
+            <div class="global-player" id="globalPlayer" onclick="event.stopPropagation()">
+                <div class="gp-timeline" id="gpTimeline" onclick="seekGlobalAudio(event)">
+                    <div class="gp-progress" id="gpProgress"></div>
+                </div>
+                <img id="gpCover" class="gp-cover" src="">
+                <div class="gp-info">
+                    <span id="gpTitle" class="gp-title">Загрузка...</span>
+                    <span id="gpArtist" class="gp-artist">Подождите</span>
+                </div>
+                <div class="gp-controls">
+                    <button id="gpPlayBtn" class="gp-play-btn" onclick="toggleGlobalPlay()">▶</button>
+                    <button class="gp-btn" onclick="closeGlobalPlayer()" title="Закрыть">✖</button>
+                </div>
+                <audio id="globalAudio"></audio>
+            </div>
+        </div>
+
+        <div class="chat-placeholder" id="chatPlaceholder">
+            <div class="chat-placeholder-box">Установите соединение для начала передачи данных...</div>
+        </div>
+
+        <!-- ОБЛАСТЬ ЧАТА -->
+        <div class="chat-area" id="chatArea">
+            <div class="chat-header">
+                <button class="back-btn" onclick="goBackToList()">🔙</button>
+                <div class="header-info">
+                    <div class="header-name" id="chatTitle">Чат</div>
+                    <div class="typing-status" id="typingIndicator">печатает...</div>
+                </div>
+                <div style="width: 40px;"></div>
+            </div>
+
+            <!-- КРАСИВЫЙ РЕЖИМ КИНОТЕАТРА (СВЕРХУ) -->
+            <div class="cinema-mode-layer" id="cinemaModeLayer">
+                <div class="cinema-header">
+                    <div class="cinema-title">
+                        <div class="cinema-title-dot"></div>
+                        WATCH PARTY
+                        <span id="cinemaVideoTitle"
+                            style="color:white; font-weight:normal; margin-left:10px; font-size:12px;">Фильм</span>
+                    </div>
+                    <button class="cinema-close-btn" onclick="closeCinemaMode()">✖</button>
+                </div>
+                <div class="cinema-content">
+
+                    <!-- Главная зона с видео и пультом -->
+                    <div class="cinema-main-area">
+                        <div class="cinema-video-container" id="cinemaVideoContainer">
+                            <!-- Сюда инжектится плеер (iframe или video) -->
+                        </div>
+
+                        <!-- Компактный пульт прямо под видео -->
+                        <div class="cinema-compact-controls">
+                            <button class="cc-btn play" onclick="sendCinemaCommand('play')" title="Синхронный запуск">▶
+                                Play</button>
+                            <button class="cc-btn pause" onclick="sendCinemaCommand('pause')" title="Синхронная пауза">⏸
+                                Пауза</button>
+                            <button class="cc-btn sync" onclick="sendCinemaCommand('sync')"
+                                title="Принудительно подтянуть время всех зрителей к вашему">⏱ Синхр. Время</button>
+                        </div>
+                    </div>
+
+                    <!-- Панель зрителей справа -->
+                    <div class="cinema-sidebar">
+                        <div class="cinema-viewers-header">Зрители в зале (<span id="cinemaViewersCount">1</span>)</div>
+                        <div class="cinema-viewers-list" id="cinemaViewersList">
+                            <!-- Сюда динамически добавляются аватарки зрителей со временем -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ОБЛАСТЬ СООБЩЕНИЙ -->
+            <div class="chat-messages" id="messages"></div>
+
+            <!-- ПАНЕЛЬ ВВОДА -->
+            <div class="chat-input-area" onclick="event.stopPropagation()">
+                <div class="popup-panel" id="picPanel">
+                    <div class="pic-header">Поиск фото</div>
+                    <div class="gif-results" id="picResults">
+                        <div class="gif-loading">Введите @pic ...</div>
+                    </div>
+                </div>
+                <div class="popup-panel" id="musicPanel">
+                    <div class="pic-header">Поиск музыки</div>
+                    <div class="music-results" id="musicResults">
+                        <div class="gif-loading">Введите @music ...</div>
+                    </div>
+                </div>
+                <div class="popup-panel" id="movPanel">
+                    <div class="pic-header">Поиск видео (RuTube)</div>
+                    <div class="music-results" id="movResults">
+                        <div class="gif-loading">Введите @mov ...</div>
+                    </div>
+                </div>
+                <div class="popup-panel" id="gifPanel">
+                    <input type="text" id="gifSearchInput" class="gif-search-input" placeholder="Поиск GIF..."
+                        autocomplete="off" oninput="handleGifSearch(event)">
+                    <div class="gif-results" id="gifResults"></div>
+                </div>
+                <div class="popup-panel" id="emojiPanel" style="height: 250px;">
+                    <div class="emoji-results" id="emojiResults"></div>
+                </div>
+
+                <div class="action-banner" id="actionBanner">
+                    <div class="action-banner-content">
+                        <span class="action-banner-title" id="actionBannerTitle">Редактирование</span>
+                        <span class="action-banner-text" id="actionBannerText">Текст...</span>
+                    </div>
+                    <span class="close-action" id="actionBannerClose" onclick="cancelAction()">✖</span>
+                </div>
+
+                <label for="fileInput" class="file-btn">📎</label>
+                <input type="file" id="fileInput" accept="image/*,video/*,audio/*" onchange="handleFileSelect()">
+
+                <div class="panel-toggle-btn" onclick="toggleEmojiPanel()">😀</div>
+                <div class="panel-toggle-btn" onclick="toggleGifPanel()">GIF</div>
+
+                <input type="text" id="messageText" class="message-input"
+                    placeholder="Сообщение... (*курсив*, **жирный**, [имя](ссылка))" autocomplete="off"
+                    onkeypress="handleKeyPress(event)" oninput="handleInput(true)">
+
+                <button id="sendBtn" class="action-btn" onclick="sendMessage()" style="display: none;">➤</button>
+                <button id="micBtn" class="action-btn" onclick="toggleRecording()">🎤</button>
+            </div>
+        </div>
+
+        <div class="context-menu" id="contextMenu">
+            <div onclick="startReply()">↩️ Ответить</div>
+            <div id="btnEdit" onclick="startEdit()">✏️ Модифицировать</div>
+            <div id="btnDelete" class="delete" onclick="deleteMessage()">🗑️ Стереть</div>
+        </div>
+
+        <div class="reaction-picker" id="reactionPicker">
+            <span onclick="sendReaction('❤️')">❤️</span>
+            <span onclick="sendReaction('👍')">👍</span>
+            <span onclick="sendReaction('😂')">😂</span>
+            <span onclick="sendReaction('🔥')">🔥</span>
+            <span onclick="sendReaction('😢')">😢</span>
+            <span onclick="sendReaction('🤯')">🤯</span>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация переменных
+        var clientId = "";
+        var currentFriend = "";
+        var currentRoomId = "";
+        var ws = null;
+        var lastDateString = "";
+        var pollingInterval = null;
+        var selectedFile = null;
+        var typingTimer = null;
+        var mediaRecorder = null;
+        var audioChunks = [];
+        var isRecording = false;
+
+        var selectedMsgId = null;
+        var selectedMsgText = "";
+        var selectedMsgSender = "";
+        var isEditing = false;
+        var isReplying = false;
+        var isCurrentChatGroup = false;
+        var activeReactionMsgId = null;
+
+        var tenorApiKey = "LIVDSRZULELA";
+        var gifSearchTimeout = null;
+        var picSearchTimeout = null;
+        var musicSearchTimeout = null;
+        var movSearchTimeout = null;
+
+        // Иконки
+        var micIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23ff0844' rx='20'/%3E%3Cpath d='M50 60c5.52 0 10-4.48 10-10V30c0-5.52-4.48-10-10-10s-10 4.48-10 10v20c0 5.52 4.48 10 10 10zm16.66-10c0 9.2-7.46 16.66-16.66 16.66S33.34 59.2 33.34 50H26.68c0 11.76 8.7 21.43 20 23.06V83.33h6.66V73.06c11.3-1.63 20-11.3 20-23.06h-6.68z' fill='white'/%3E%3C/svg%3E";
+        var noteIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2300f2fe' rx='20'/%3E%3Cpath d='M40 66.66c-5.52 0-10 4.48-10 10s4.48 10 10 10 10-4.48 10-10V36.66h23.34V23.33H40v43.33z' fill='white'/%3E%3C/svg%3E";
+
+        var emojiList = [
+            "😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "🥲", "☺️", "😊", "😇", "🙂", "🙃", "😉", "😌", "😍", "🥰", "😘", "😗", "😙", "😚", "😋", "😛", "😝", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🥸", "🤩", "🥳", "😏", "😒", "😞", "😔", "😟", "😕", "🙁", "☹️", "😣", "😖", "😫", "😩", "🥺", "😢", "😭", "😤", "😠", "😡", "🤬", "🤯", "😳", "🥵", "🥶", "😱", "😨", "😰", "😥", "😓", "🤗", "🤔", "🤭", "🤫", "🤥", "😶", "😐", "😑", "😬", "🙄", "😯", "😦", "😧", "😮", "😲", "🥱", "😴", "🤤", "😪", "😵", "🤐", "🥴", "🤢", "🤮", "🤧", "😷", "🤒", "🤕", "🤑", "🤠", "😈", "👿", "👹", "👺", "🤡", "💩", "👻", "💀", "👽", "👾", "🤖", "🎃",
+            "❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❣️", "💕", "💞", "💓", "💗", "💖", "💘", "💝",
+            "👍", "👎", "👏", "🙌", "👐", "🤲", "🤝", "🙏", "✌️", "🤞", "🤟", "🤘", "🤙", "👈", "👉", "👆", "🖕", "👇", "☝️", "👋", "🤚", "🖐", "✋", "🖖", "👌", "🤌", "🤏",
+            "🔥", "✨", "🌟", "💫", "💥", "💯", "💢", "💨", "💦", "💤", "🎉", "🎊", "🎈", "🚀", "🛸", "🌙", "☀️", "🌈", "⚡️"
+        ];
+
+        var globalAudio = null;
+        var currentTrackUrl = "";
+
+        // ПЕРЕМЕННЫЕ ДЛЯ КИНОЗАЛА И СИНХРОНИЗАЦИИ ВРЕМЕНИ
+        var activeCinemaMsgId = null;
+        var currentCinemaTime = 0;
+        var cinemaTimeSyncInterval = null;
+
+        // Форматирование секунд в ММ:СС
+        function formatTime(seconds) {
+            if (!seconds || isNaN(seconds)) return "00:00";
+            var m = Math.floor(seconds / 60);
+            var s = Math.floor(seconds % 60);
+            return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+        }
+
+        // Слушатель времени от плеера RuTube
+        window.addEventListener("message", function (event) {
+            try {
+                var msg = JSON.parse(event.data);
+                if (msg.type === "player:currentTime") {
+                    currentCinemaTime = msg.data.time;
+                }
+            } catch (e) { }
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            globalAudio = document.getElementById("globalAudio");
+            if (globalAudio) {
+                globalAudio.onplay = function () {
+                    document.getElementById("gpPlayBtn").innerHTML = "⏸";
+                    document.getElementById("gpPlayBtn").classList.add("playing");
+                    syncLocalButtons();
+                };
+                globalAudio.onpause = function () {
+                    document.getElementById("gpPlayBtn").innerHTML = "▶";
+                    document.getElementById("gpPlayBtn").classList.remove("playing");
+                    syncLocalButtons();
+                };
+                globalAudio.ontimeupdate = function () {
+                    if (globalAudio.duration) {
+                        document.getElementById("gpProgress").style.width = (globalAudio.currentTime / globalAudio.duration * 100) + "%";
+                    }
+                };
+                globalAudio.onended = function () {
+                    document.getElementById("gpPlayBtn").innerHTML = "▶";
+                    document.getElementById("gpPlayBtn").classList.remove("playing");
+                    document.getElementById("gpProgress").style.width = "0%";
+                    syncLocalButtons();
+                };
+            }
+
+            var savedName = localStorage.getItem("chat_username");
+            if (savedName) {
+                clientId = savedName;
+                document.getElementById("myAvatar").src = `https://ui-avatars.com/api/?name=${clientId}&background=random&color=fff`;
+                showChatListScreen();
+            }
+        });
+
+        // === ФУНКЦИИ СИНХРОННОГО КИНОЗАЛА (WATCH PARTY) С ВРЕМЕНЕМ ===
+
+        function openCinemaMode(msgId, videoUrl, title, isRuTube) {
+            closeCinemaMode(); // Закрываем старый кинозал, если он открыт
+
+            activeCinemaMsgId = msgId;
+            currentCinemaTime = 0;
+            document.getElementById("cinemaModeLayer").style.display = "flex";
+            document.getElementById("cinemaVideoTitle").innerText = title;
+
+            var container = document.getElementById("cinemaVideoContainer");
+            container.innerHTML = ""; // Очищаем контейнер
+
+            if (isRuTube) {
+                var iframe = document.createElement('iframe');
+                iframe.id = "cinema_player";
+                iframe.src = `https://rutube.ru/play/embed/${videoUrl}?autoplay=1&api=true`;
+                iframe.style.cssText = "width:100%; height:100%; border:none; background:#000; border-radius:12px;";
+                iframe.allow = "clipboard-write; autoplay; fullscreen; picture-in-picture";
+                iframe.setAttribute("allowfullscreen", "true");
+                container.appendChild(iframe);
+            } else {
+                var vid = document.createElement('video');
+                vid.id = "cinema_player";
+                vid.src = videoUrl;
+                vid.controls = true;
+                vid.autoplay = true;
+                vid.style.cssText = "width:100%; height:100%; border-radius:12px; object-fit:contain; outline:none;";
+
+                // Для обычного видео собираем время вот так:
+                vid.ontimeupdate = function () {
+                    currentCinemaTime = vid.currentTime;
+                };
+
+                container.appendChild(vid);
+            }
+
+            // Отправляем на сервер сигнал, что мы присоединились к просмотру
+            if (ws) {
+                ws.send(JSON.stringify({ type: "wp_join", msg_id: msgId }));
+            }
+
+            // Каждые 2 секунды отправляем на сервер наше текущее время
+            cinemaTimeSyncInterval = setInterval(() => {
+                if (activeCinemaMsgId && ws) {
+                    ws.send(JSON.stringify({
+                        type: "wp_time_update",
+                        msg_id: activeCinemaMsgId,
+                        time: currentCinemaTime
+                    }));
+                }
+            }, 2000);
+        }
+
+        function closeCinemaMode() {
+            if (!activeCinemaMsgId) return;
+
+            clearInterval(cinemaTimeSyncInterval);
+
+            // Отправляем на сервер сигнал, что мы покинули просмотр
+            if (ws) {
+                ws.send(JSON.stringify({ type: "wp_leave", msg_id: activeCinemaMsgId }));
+            }
+
+            document.getElementById("cinemaModeLayer").style.display = "none";
+            document.getElementById("cinemaVideoContainer").innerHTML = ""; // Уничтожаем плеер, чтобы остановить звук
+            activeCinemaMsgId = null;
+        }
+
+        function updateCinemaViewers(viewersDict) {
+            var keys = Object.keys(viewersDict);
+            document.getElementById("cinemaViewersCount").innerText = keys.length;
+            var list = document.getElementById("cinemaViewersList");
+            list.innerHTML = "";
+
+            keys.forEach(user => {
+                var time = viewersDict[user];
+                var div = document.createElement('div');
+                div.classList.add('cinema-viewer');
+
+                var isMe = (user === clientId) ? " (Вы)" : "";
+
+                div.innerHTML = `
+                    <img src="https://ui-avatars.com/api/?name=${user}&background=random&color=fff">
+                    <div class="cinema-viewer-info">
+                        <span class="cinema-viewer-name">${user}${isMe}</span>
+                        <span class="cinema-viewer-time">⏱ ${formatTime(time)}</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function sendCinemaCommand(action) {
+            if (!activeCinemaMsgId) return;
+
+            var timeToSend = currentCinemaTime;
+
+            // Выполняем команду локально у себя (без перемотки времени себе же)
+            executeCinemaCommand(action, null);
+
+            // Рассылаем команду и НАШЕ ТЕКУЩЕЕ ВРЕМЯ остальным зрителям через сервер
+            if (ws) {
+                ws.send(JSON.stringify({
+                    type: "wp_command",
+                    msg_id: activeCinemaMsgId,
+                    action: action,
+                    time: timeToSend
+                }));
+            }
+        }
+
+        function executeCinemaCommand(action, targetTime) {
+            var player = document.getElementById("cinema_player");
+            if (!player) return;
+
+            var isRutube = (player.tagName === "IFRAME");
+
+            // Если прилетело время от другого пользователя — мотаем плеер к нему!
+            if (targetTime !== null && targetTime !== undefined) {
+                if (isRutube && player.contentWindow) {
+                    player.contentWindow.postMessage(JSON.stringify({ type: 'player:setCurrentTime', data: { time: targetTime } }), '*');
+                } else if (!isRutube) {
+                    player.currentTime = targetTime;
+                }
+            }
+
+            // Запускаем или ставим на паузу
+            if (action === 'play') {
+                if (isRutube && player.contentWindow) {
+                    player.contentWindow.postMessage(JSON.stringify({ type: 'player:play', data: {} }), '*');
+                } else if (!isRutube) {
+                    player.play();
+                }
+            } else if (action === 'pause') {
+                if (isRutube && player.contentWindow) {
+                    player.contentWindow.postMessage(JSON.stringify({ type: 'player:pause', data: {} }), '*');
+                } else if (!isRutube) {
+                    player.pause();
+                }
+            }
+        }
+
+        // ====================================================
+
+        function login() {
+            var input = document.getElementById("usernameInput");
+            if (!input || input.value.trim() === "") return;
+
+            clientId = input.value.trim();
+            localStorage.setItem("chat_username", clientId);
+
+            var avatar = document.getElementById("myAvatar");
+            if (avatar) avatar.src = `https://ui-avatars.com/api/?name=${clientId}&background=random&color=fff`;
+
+            showChatListScreen();
+        }
+
+        function handleLoginPress(event) {
+            if (event.key === "Enter") login();
+        }
+
+        function logout() {
+            localStorage.removeItem("chat_username");
+            location.reload();
+        }
+
+        function showChatListScreen() {
+            document.getElementById("loginScreen").style.display = "none";
+            document.getElementById("chatListArea").style.display = "flex";
+
+            if (currentRoomId === "") {
+                document.getElementById("chatPlaceholder").style.display = "flex";
+                document.getElementById("chatArea").style.display = "none";
+            } else {
+                document.getElementById("chatPlaceholder").style.display = "none";
+                document.getElementById("chatArea").style.display = "flex";
+            }
+
+            document.getElementById("myNameDisplay").innerText = clientId;
+            loadChats();
+            if (!pollingInterval) pollingInterval = setInterval(loadChats, 2000);
+        }
+
+        function startGlobalPlayer(url, title, artist, cover) {
+            if (!globalAudio) return;
+            currentTrackUrl = url;
+            globalAudio.src = url;
+
+            document.getElementById("gpTitle").innerText = title;
+            document.getElementById("gpArtist").innerText = artist;
+            document.getElementById("gpCover").src = cover;
+
+            document.getElementById("globalPlayer").classList.add("active");
+            globalAudio.play();
+        }
+
+        function toggleGlobalPlay() {
+            if (!globalAudio) return;
+            if (globalAudio.paused) globalAudio.play();
+            else globalAudio.pause();
+        }
+
+        function closeGlobalPlayer() {
+            if (!globalAudio) return;
+            globalAudio.pause();
+            globalAudio.src = "";
+            currentTrackUrl = "";
+            document.getElementById("globalPlayer").classList.remove("active");
+            syncLocalButtons();
+        }
+
+        function seekGlobalAudio(e) {
+            if (!globalAudio || !globalAudio.duration) return;
+            var rect = document.getElementById("gpTimeline").getBoundingClientRect();
+            globalAudio.currentTime = ((e.clientX - rect.left) / rect.width) * globalAudio.duration;
+        }
+
+        function syncLocalButtons() {
+            if (!globalAudio) return;
+            var btns = document.querySelectorAll('.cap-play-btn.local-btn');
+            btns.forEach(btn => {
+                if (btn.dataset.url === currentTrackUrl && !globalAudio.paused) {
+                    btn.innerHTML = "⏸";
+                    btn.classList.add("playing");
+                } else {
+                    btn.innerHTML = "▶";
+                    btn.classList.remove("playing");
+                }
+            });
+        }
+
+        async function loadChats() {
+            try {
+                var response = await fetch(`http://localhost:8000/chats/${clientId}`);
+                var chats = await response.json();
+                renderChats(chats);
+            } catch (e) { }
+        }
+
+        // --- ИСПРАВЛЕНА РЕГУЛЯРКА ДЛЯ ПОИСКА АУДИОФАЙЛОВ И ИЗОБРАЖЕНИЙ ---
+        function isMediaLink(text) {
+            if (!text) return false;
+            if (text.startsWith("rutube|||")) return true;
+
+            var urlPart = text.split("|||")[0].trim();
+            if (urlPart.includes(" ") && !urlPart.startsWith("/uploads/")) return false;
+
+            return urlPart.startsWith("/uploads/") ||
+                (urlPart.startsWith("http") && (
+                    urlPart.match(/\.(jpeg|jpg|gif|png|webp|mp4|webm|mov|ogg|mp3|m4a|wav)(\?.*)?$/i) ||
+                    urlPart.includes("giphy.com") ||
+                    urlPart.includes("tenor.com") ||
+                    urlPart.includes("wikimedia.org") ||
+                    urlPart.includes("itunes.apple.com") ||
+                    urlPart.includes("mzstatic.com")
+                ));
+        }
+
+        function formatText(text) {
+            if (!text) return "";
+            let html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            html = html.replace(/$$([^$$]+)\]$(https?:\/\/[^\s]+)$/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="chat-link" onclick="event.stopPropagation()">$1</a>');
+            html = html.replace(/\*\*([^\*]+)\*\*/g, '<b>$1</b>');
+            html = html.replace(/\*([^\*]+)\*/g, '<i>$1</i>');
+            html = html.replace(/__([^_]+)__/g, '<u>$1</u>');
+            html = html.replace(/~~([^~]+)~~/g, '<s>$1</s>');
+            html = html.replace(/`([^`]+)`/g, '<code class="chat-code">$1</code>');
+            html = html.replace(/(^|[^"'])(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer" class="chat-link" onclick="event.stopPropagation()">$2</a>');
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        function createCustomAudioPlayer(mediaUrl, msgDateStr, customTitle, customArtist, customCover) {
+            var title = customTitle || "Аудиофайл";
+            var artist = customArtist || "Неизвестный исполнитель";
+            var cover = customCover || noteIcon;
+
+            if (mediaUrl.includes("voice_")) {
+                title = "Голосовое сообщение";
+                var d = msgDateStr ? new Date(msgDateStr) : new Date();
+                artist = "Записано в " + d.toLocaleTimeString("ru-RU", { hour: '2-digit', minute: '2-digit' });
+                cover = micIcon;
+            }
+
+            var container = document.createElement('div');
+            container.classList.add('custom-audio-player');
+            container.onclick = function (e) { e.stopPropagation(); };
+
+            var coverImg = document.createElement('img');
+            coverImg.classList.add('cap-cover');
+            coverImg.src = cover;
+
+            var playBtn = document.createElement('button');
+            playBtn.classList.add('cap-play-btn', 'local-btn');
+            playBtn.dataset.url = mediaUrl;
+
+            var isCurrentlyPlaying = (currentTrackUrl === mediaUrl && globalAudio && !globalAudio.paused);
+            playBtn.innerHTML = isCurrentlyPlaying ? "⏸" : "▶";
+            if (isCurrentlyPlaying) playBtn.classList.add("playing");
+
+            var infoDiv = document.createElement('div');
+            infoDiv.classList.add('cap-info');
+
+            var titlesDiv = document.createElement('div');
+            titlesDiv.classList.add('cap-titles');
+
+            var titleSpan = document.createElement('span');
+            titleSpan.classList.add('cap-title');
+            titleSpan.innerText = title;
+
+            var artistSpan = document.createElement('span');
+            artistSpan.classList.add('cap-artist');
+            artistSpan.innerText = artist;
+
+            titlesDiv.appendChild(titleSpan);
+            titlesDiv.appendChild(artistSpan);
+            infoDiv.appendChild(titlesDiv);
+
+            container.appendChild(coverImg);
+            container.appendChild(playBtn);
+            container.appendChild(infoDiv);
+
+            playBtn.onclick = function () {
+                if (currentTrackUrl === mediaUrl) {
+                    toggleGlobalPlay();
+                } else {
+                    startGlobalPlayer(mediaUrl, title, artist, cover);
+                }
+            };
+
+            return container;
+        }
+
+        function renderChats(chats) {
+            var wrapper = document.getElementById("chatsWrapper");
+            var html = "";
+            if (chats.length === 0) {
+                wrapper.innerHTML = "<div style='text-align:center; padding: 30px; color: rgba(255,255,255,0.5); font-size: 14px;'>Сигналов не обнаружено.<br>Установите связь.</div>";
+                return;
+            }
+            chats.forEach(chat => {
+                var timeStr = "";
+                if (chat.timestamp) {
+                    var dateObj = new Date(chat.timestamp);
+                    timeStr = dateObj.toLocaleTimeString("ru-RU", { hour: '2-digit', minute: '2-digit' });
+                }
+
+                var previewText = chat.last_message;
+                if (previewText.startsWith("rutube|||")) {
+                    previewText = "▶️ RuTube Видео";
+                } else {
+                    previewText = previewText.split("|||")[0];
+                    if (isMediaLink(previewText)) {
+                        if (previewText.match(/\.(mp3|m4a|wav|ogg)(\?.*)?$/i) || previewText.includes("itunes.apple.com") || previewText.includes("mzstatic.com") || previewText.includes("voice_"))
+                            previewText = "🎵 Аудио/Голосовое";
+                        else if (previewText.match(/\.(mp4|webm|mov)(\?.*)?$/i) && !previewText.includes("voice_"))
+                            previewText = "🎥 Видео";
+                        else if (previewText.includes("tenor.com") || previewText.includes("giphy.com"))
+                            previewText = "🎞 GIF";
+                        else
+                            previewText = "📷 Изображение";
+                    } else {
+                        previewText = chat.last_message.replace(/$$([^$$]+)\]$.*?$/g, '$1').replace(/[*_~`]/g, '');
+                    }
+                }
+
+                var displayName = chat.is_group ? "👥 " + chat.friend : chat.friend;
+                var badgeHtml = chat.unread > 0 ? `<div class="unread-badge">${chat.unread}</div>` : "";
+                var isActive = (chat.room_id === currentRoomId);
+                var activeClass = isActive ? " active-chat" : "";
+
+                html += `
+                <div class="chat-item${activeClass}" onclick="openChat('${chat.friend}', ${chat.is_group}, '${chat.room_id}')">
+                    <img class="avatar" src="https://ui-avatars.com/api/?name=${chat.friend}&background=random&color=fff&size=100">
+                    <div class="chat-item-info">
+                        <div class="chat-item-name">${displayName}<span class="chat-item-time">${timeStr}</span></div>
+                        <div class="chat-item-lastmsg">${previewText}</div>
+                    </div>
+                    ${badgeHtml}
+                </div>`;
+            });
+            wrapper.innerHTML = html;
+        }
+
+        function startNewChatFromSearch() {
+            var friendName = document.getElementById("searchUserInput").value.trim();
+            if (friendName === "" || friendName === clientId) return;
+            document.getElementById("searchUserInput").value = "";
+            openChat(friendName, false, "");
+        }
+
+        async function joinGroupPrompt() {
+            var groupName = prompt("Введите идентификатор сети (имя группы):");
+            if (!groupName || groupName.trim() === "") return;
+            try {
+                var response = await fetch(`http://localhost:8000/join_group/${groupName.trim()}/${clientId}`, { method: "POST" });
+                var result = await response.json();
+                openChat(groupName.trim(), true, result.room_id);
+            } catch (e) { }
+        }
+
+        function handleSearchPress(event) {
+            if (event.key === "Enter") startNewChatFromSearch();
+        }
+
+        function goBackToList() {
+            if (ws) ws.close();
+            currentRoomId = "";
+            currentFriend = "";
+            closeCinemaMode(); // Закрываем кинозал при выходе из чата
+
+            document.getElementById("chatArea").style.display = "none";
+            document.getElementById("chatPlaceholder").style.display = "flex";
+            loadChats();
+        }
+
+        function sendTypingSignal(action) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            ws.send(JSON.stringify({ type: "status_event", action: action }));
+        }
+
+        let currentZoom = 1, currentRotate = 0, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+        var viewerImg = document.getElementById('viewerImage');
+
+        function openImageViewer(src) {
+            document.getElementById("imageViewer").style.display = "flex";
+            if (viewerImg) {
+                viewerImg.src = src;
+                currentZoom = 1;
+                currentRotate = 0;
+                translateX = 0;
+                translateY = 0;
+                applyTransform();
+            }
+        }
+
+        function closeImageViewer() {
+            document.getElementById("imageViewer").style.display = "none";
+            if (viewerImg) viewerImg.src = "";
+        }
+
+        function zoomIn() { currentZoom += 0.25; applyTransform(); }
+        function zoomOut() { if (currentZoom > 0.5) currentZoom -= 0.25; applyTransform(); }
+        function rotateImg() { currentRotate += 90; applyTransform(); }
+        function applyTransform() {
+            if (viewerImg) viewerImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${currentZoom}) rotate(${currentRotate}deg)`;
+        }
+
+        if (viewerImg) {
+            viewerImg.onmousedown = function (e) {
+                e.preventDefault(); isDragging = true;
+                startX = e.clientX - translateX; startY = e.clientY - translateY;
+                viewerImg.style.cursor = "grabbing";
+            };
+            window.onmousemove = function (e) {
+                if (!isDragging) return;
+                translateX = e.clientX - startX; translateY = e.clientY - startY;
+                applyTransform();
+            };
+            window.onmouseup = function () { isDragging = false; viewerImg.style.cursor = "grab"; };
+            viewerImg.addEventListener('wheel', function (e) { e.preventDefault(); if (e.deltaY < 0) zoomIn(); else zoomOut(); });
+        }
+
+        document.addEventListener('paste', function (e) {
+            if (document.getElementById("chatArea").style.display !== "flex") return;
+            var items = (e.clipboardData || e.originalEvent.clipboardData).items;
+            for (var index in items) {
+                var item = items[index];
+                if (item.kind === 'file' && (item.type.startsWith('image/') || item.type.startsWith('video/'))) {
+                    var blob = item.getAsFile();
+                    var ext = item.type.startsWith('video/') ? ".mp4" : ".png";
+                    selectedFile = new File([blob], "pasted_media_" + Date.now() + ext, { type: blob.type });
+                    showMediaPreview(selectedFile);
+                    e.preventDefault();
+                    break;
+                }
+            }
+        });
+
+        function showMediaPreview(file) {
+            sendTypingSignal('uploading');
+            var pImg = document.getElementById('previewImage');
+            var pVid = document.getElementById('previewVideo');
+            var pTitle = document.getElementById('previewTitle');
+            var fileURL = URL.createObjectURL(file);
+
+            if (file.type.startsWith('video/')) {
+                pTitle.innerText = "Интеграция видео?";
+                pImg.style.display = 'none';
+                pVid.src = fileURL;
+                pVid.style.display = 'block';
+            } else {
+                pTitle.innerText = "Интеграция изображения?";
+                pVid.style.display = 'none';
+                pImg.src = fileURL;
+                pImg.style.display = 'block';
+            }
+            document.getElementById('mediaPreviewScreen').style.display = 'flex';
+        }
+
+        function handleInput(isUserTyping = false) {
+            if (isUserTyping) sendTypingSignal('typing');
+            var input = document.getElementById("messageText");
+            var val = input.value;
+
+            if (val.startsWith("@pic ")) {
+                var query = val.substring(5).trim();
+                closeAllPanels(false);
+                document.getElementById("picPanel").style.display = "flex";
+                clearTimeout(picSearchTimeout);
+                picSearchTimeout = setTimeout(() => { if (query.length > 0) fetchPics(query); }, 600);
+            }
+            else if (val.startsWith("@music ")) {
+                var query = val.substring(7).trim();
+                closeAllPanels(false);
+                document.getElementById("musicPanel").style.display = "flex";
+                clearTimeout(musicSearchTimeout);
+                musicSearchTimeout = setTimeout(() => { if (query.length > 0) fetchMusic(query); }, 600);
+            }
+            else if (val.startsWith("@mov ")) {
+                var query = val.substring(5).trim();
+                closeAllPanels(false);
+                document.getElementById("movPanel").style.display = "flex";
+                clearTimeout(movSearchTimeout);
+                movSearchTimeout = setTimeout(() => { if (query.length > 0) fetchMov(query); }, 600);
+            }
+            else {
+                closeAllPanels(true);
+            }
+
+            if (val.trim().length > 0 || isEditing) {
+                document.getElementById("micBtn").style.display = "none";
+                document.getElementById("sendBtn").style.display = "flex";
+            } else {
+                document.getElementById("micBtn").style.display = "flex";
+                document.getElementById("sendBtn").style.display = "none";
+            }
+        }
+
+        // === ПОИСК RUTUBE ===
+        async function fetchMov(query) {
+            var resultsDiv = document.getElementById("movResults");
+            resultsDiv.innerHTML = "<div class='gif-loading'>Поиск на RuTube...</div>";
+            try {
+                var response = await fetch(`http://localhost:8000/search_rutube?query=${encodeURIComponent(query)}`);
+                var data = await response.json();
+
+                if (data.status === "ok" && data.results && data.results.length > 0) {
+                    renderMov(data.results);
+                } else {
+                    resultsDiv.innerHTML = "<div class='gif-loading'>Видео не найдены</div>";
+                }
+            } catch (e) {
+                resultsDiv.innerHTML = "<div class='gif-loading'>Ошибка связи с сервером</div>";
+            }
+        }
+
+        function renderMov(tracks) {
+            var resultsDiv = document.getElementById("movResults");
+            resultsDiv.innerHTML = "";
+            tracks.forEach(track => {
+                var itemDiv = document.createElement("div");
+                itemDiv.classList.add("music-item");
+
+                var img = document.createElement("img");
+                img.classList.add("mov-cover");
+                img.src = track.thumbnail;
+
+                var infoDiv = document.createElement("div");
+                infoDiv.classList.add("music-info");
+
+                var title = document.createElement("span");
+                title.classList.add("music-title");
+                title.innerText = track.title;
+
+                var artist = document.createElement("span");
+                artist.classList.add("music-artist");
+                artist.innerText = track.author;
+
+                infoDiv.appendChild(title);
+                infoDiv.appendChild(artist);
+
+                itemDiv.appendChild(img);
+                itemDiv.appendChild(infoDiv);
+
+                itemDiv.onclick = function () {
+                    if (!ws) return;
+                    var textToSend = `rutube|||${track.id}|||${track.title}|||${track.thumbnail}`;
+                    var payload = { text: textToSend };
+                    if (isReplying) payload.reply_to = { id: selectedMsgId, sender: selectedMsgSender, text: selectedMsgText };
+                    ws.send(JSON.stringify(payload));
+                    cancelAction();
+                    closeAllPanels(true);
+                };
+                resultsDiv.appendChild(itemDiv);
+            });
+        }
+
+        // === ПОИСК МУЗЫКИ ===
+        async function fetchMusic(query) {
+            var resultsDiv = document.getElementById("musicResults");
+            resultsDiv.innerHTML = "<div class='gif-loading'>Поиск треков...</div>";
+            try {
+                var url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=15`;
+                var res = await fetch(url);
+                var data = await res.json();
+
+                if (data.results && data.results.length > 0) {
+                    renderMusic(data.results);
+                } else {
+                    resultsDiv.innerHTML = "<div class='gif-loading'>Треки не найдены</div>";
+                }
+            } catch (e) {
+                resultsDiv.innerHTML = "<div class='gif-loading'>Сбой соединения с сервером</div>";
+            }
+        }
+
+        function renderMusic(tracks) {
+            var resultsDiv = document.getElementById("musicResults");
+            resultsDiv.innerHTML = "";
+            tracks.forEach(track => {
+                if (!track.previewUrl) return;
+
+                var itemDiv = document.createElement("div");
+                itemDiv.classList.add("music-item");
+
+                var coverUrl = track.artworkUrl60 ? track.artworkUrl60.replace('60x60', '100x100') : noteIcon;
+
+                var img = document.createElement("img");
+                img.classList.add("music-cover");
+                img.src = coverUrl;
+
+                var infoDiv = document.createElement("div");
+                infoDiv.classList.add("music-info");
+
+                var title = document.createElement("span");
+                title.classList.add("music-title");
+                title.innerText = track.trackName;
+
+                var artist = document.createElement("span");
+                artist.classList.add("music-artist");
+                artist.innerText = track.artistName;
+
+                infoDiv.appendChild(title);
+                infoDiv.appendChild(artist);
+
+                itemDiv.appendChild(img);
+                itemDiv.appendChild(infoDiv);
+
+                itemDiv.onclick = async function () {
+                    closeAllPanels(true);
+                    sendTypingSignal('uploading');
+
+                    var banner = document.getElementById("actionBanner");
+                    var bannerTitle = document.getElementById("actionBannerTitle");
+                    var bannerText = document.getElementById("actionBannerText");
+                    var closeBtn = document.getElementById("actionBannerClose");
+
+                    bannerTitle.innerText = "⏳ Загрузка на сервер (не закрывайте чат)...";
+                    bannerText.innerText = track.artistName + " — " + track.trackName;
+                    banner.classList.add("loading-mode");
+                    closeBtn.style.display = "none";
+                    banner.style.display = "flex";
+
+                    var input = document.getElementById("messageText");
+                    input.disabled = true;
+
+                    try {
+                        var q = track.artistName + " " + track.trackName;
+                        var response = await fetch(`http://localhost:8000/download_music?query=${encodeURIComponent(q)}`);
+                        var result = await response.json();
+
+                        if (result.status === "ok") {
+                            sendMediaDirectly(result.url, track.trackName, track.artistName, coverUrl);
+                        } else {
+                            sendMediaDirectly(track.previewUrl, track.trackName, track.artistName, coverUrl);
+                        }
+                    } catch (e) {
+                        sendMediaDirectly(track.previewUrl, track.trackName, track.artistName, coverUrl);
+                    }
+
+                    banner.style.display = "none";
+                    banner.classList.remove("loading-mode");
+                    closeBtn.style.display = "block";
+                    input.value = "";
+                    input.disabled = false;
+                    input.focus();
+                    handleInput();
+                };
+                resultsDiv.appendChild(itemDiv);
+            });
+        }
+
+        // === ПОИСК ФОТО ===
+        async function fetchPics(query) {
+            var resultsDiv = document.getElementById("picResults");
+            resultsDiv.innerHTML = "<div class='gif-loading'>Поиск в глобальной базе...</div>";
+            try {
+                var safeQuery = encodeURIComponent(query + " filetype:bitmap");
+                var url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${safeQuery}&gsrlimit=16&prop=imageinfo&iiprop=url&iiurlwidth=300&format=json&origin=*`;
+                var res = await fetch(url);
+                var data = await res.json();
+                if (data.query && data.query.pages) {
+                    var pages = data.query.pages;
+                    var photos = [];
+                    for (var key in pages) {
+                        var imgInfo = pages[key].imageinfo;
+                        if (imgInfo && imgInfo.length > 0) {
+                            var thumbUrl = imgInfo[0].thumburl;
+                            var fullUrl = imgInfo[0].url;
+                            if (thumbUrl && fullUrl) photos.push({ thumb: thumbUrl, full: fullUrl });
+                        }
+                    }
+                    if (photos.length > 0) renderPics(photos);
+                    else resultsDiv.innerHTML = "<div class='gif-loading'>Ничего не найдено</div>";
+                } else {
+                    resultsDiv.innerHTML = "<div class='gif-loading'>Изображения не найдены</div>";
+                }
+            } catch (e) {
+                resultsDiv.innerHTML = "<div class='gif-loading'>Сбой связи. Попробуйте еще раз.</div>";
+            }
+        }
+
+        function renderPics(photos) {
+            var resultsDiv = document.getElementById("picResults");
+            resultsDiv.innerHTML = "";
+            photos.forEach(p => {
+                var img = document.createElement("img");
+                img.classList.add("gif-result-img");
+                img.src = p.thumb;
+                img.onclick = function () { sendMediaDirectly(p.full); };
+                resultsDiv.appendChild(img);
+            });
+        }
+
+        function sendMediaDirectly(url, title, artist, cover) {
+            if (!ws) return;
+            var textToSend = url;
+            if (title && artist && cover) {
+                textToSend = url + "|||" + title + "|||" + artist + "|||" + cover;
+            }
+            var payload = { text: textToSend };
+            if (isReplying) payload.reply_to = { id: selectedMsgId, sender: selectedMsgSender, text: selectedMsgText };
+            ws.send(JSON.stringify(payload));
+            cancelAction();
+            closeAllPanels(true);
+        }
+
+        function showContextMenu(event, msgId, msgText, isMedia, sender) {
+            event.preventDefault();
+            event.stopPropagation();
+            selectedMsgId = msgId;
+            selectedMsgText = msgText;
+            selectedMsgSender = sender;
+
+            var menu = document.getElementById("contextMenu");
+            menu.style.display = "flex";
+            menu.style.left = event.pageX + "px";
+            menu.style.top = event.pageY + "px";
+
+            if (sender !== clientId) {
+                document.getElementById("btnEdit").style.display = "none";
+                document.getElementById("btnDelete").style.display = "none";
+            } else {
+                document.getElementById("btnDelete").style.display = "block";
+                document.getElementById("btnEdit").style.display = isMedia ? "none" : "block";
+            }
+        }
+
+        function hideContextMenu() {
+            document.getElementById("contextMenu").style.display = "none";
+        }
+
+        function showReactionPicker(event, msgId) {
+            event.stopPropagation();
+            hideContextMenu();
+            activeReactionMsgId = msgId;
+            var picker = document.getElementById("reactionPicker");
+            picker.style.display = "flex";
+            picker.style.left = (event.pageX - 50) + "px";
+            picker.style.top = (event.pageY - 40) + "px";
+        }
+
+        function hideReactionPicker() {
+            document.getElementById("reactionPicker").style.display = "none";
+            activeReactionMsgId = null;
+        }
+
+        function sendReaction(emoji) {
+            if (!ws || !activeReactionMsgId) return;
+            ws.send(JSON.stringify({ type: "reaction", id: activeReactionMsgId, emoji: emoji }));
+            hideReactionPicker();
+        }
+
+        function toggleSpecificReaction(event, msgId, emoji) {
+            event.stopPropagation();
+            if (!ws) return;
+            ws.send(JSON.stringify({ type: "reaction", id: msgId, emoji: emoji }));
+        }
+
+        function renderReactionsHtml(msgId, reactionsObj) {
+            if (!reactionsObj || Object.keys(reactionsObj).length === 0) return "";
+            var html = `<div class="reactions-container" id="reactions_${msgId}">`;
+            for (var emoji in reactionsObj) {
+                var users = reactionsObj[emoji];
+                if (users.length > 0) {
+                    var iReacted = users.includes(clientId);
+                    var activeClass = iReacted ? " reacted" : "";
+                    html += `<div class="reaction-badge${activeClass}" onclick="toggleSpecificReaction(event, ${msgId}, '${emoji}')">${emoji} ${users.length}</div>`;
+                }
+            }
+            html += `</div>`;
+            return html;
+        }
+
+        function deleteMessage() {
+            if (!ws || !selectedMsgId) return;
+            ws.send(JSON.stringify({ type: "delete_message", id: selectedMsgId }));
+            hideContextMenu();
+        }
+
+        function startEdit() {
+            isEditing = true;
+            isReplying = false;
+            document.getElementById("messageText").value = selectedMsgText.split("|||")[0];
+            document.getElementById("actionBannerTitle").innerText = "✏️ Модификация";
+            document.getElementById("actionBannerText").innerText = selectedMsgText.split("|||")[0];
+            document.getElementById("actionBanner").style.display = "flex";
+            handleInput();
+            hideContextMenu();
+        }
+
+        function startReply() {
+            isReplying = true;
+            isEditing = false;
+            document.getElementById("messageText").value = "";
+            document.getElementById("messageText").focus();
+
+            var previewText = selectedMsgText.split("|||")[0];
+            if (selectedMsgText.startsWith("rutube|||")) {
+                previewText = "▶️ RuTube Видео";
+            } else if (isMediaLink(previewText)) {
+                if (previewText.match(/\.(mp3|m4a|wav|ogg)(\?.*)?$/i) || previewText.includes("itunes.apple.com") || previewText.includes("mzstatic.com") || previewText.includes("voice_"))
+                    previewText = "🎵 Аудио/Голосовое";
+                else if (previewText.includes("tenor.com") || previewText.includes("giphy.com"))
+                    previewText = "🎞 GIF";
+                else
+                    previewText = "📷 Медиафайл";
+            }
+
+            document.getElementById("actionBannerTitle").innerText = "↩️ Ответ: " + selectedMsgSender;
+            document.getElementById("actionBannerText").innerText = previewText;
+            document.getElementById("actionBanner").style.display = "flex";
+            handleInput();
+            hideContextMenu();
+        }
+
+        function cancelAction() {
+            isEditing = false;
+            isReplying = false;
+            selectedMsgId = null;
+            var input = document.getElementById("messageText");
+            if (input) input.value = "";
+            var banner = document.getElementById("actionBanner");
+            if (banner) {
+                banner.style.display = "none";
+                banner.classList.remove("loading-mode");
+            }
+            var closeBtn = document.getElementById("actionBannerClose");
+            if (closeBtn) closeBtn.style.display = "block";
+            handleInput();
+        }
+
+        function closeAllPanels(force = true) {
+            if (force) {
+                document.getElementById("picPanel").style.display = "none";
+                document.getElementById("musicPanel").style.display = "none";
+                document.getElementById("movPanel").style.display = "none";
+            }
+            document.getElementById("gifPanel").style.display = "none";
+            document.getElementById("emojiPanel").style.display = "none";
+        }
+
+        // === ГЛАВНАЯ ФУНКЦИЯ ОТКРЫТИЯ ЧАТА ===
+        async function openChat(name, isGroup, providedRoomId) {
+            if (providedRoomId && currentRoomId === providedRoomId) return;
+
+            currentFriend = name;
+            isCurrentChatGroup = isGroup;
+
+            closeCinemaMode(); // Обязательно закрываем кино при смене чата!
+
+            if (isGroup) {
+                currentRoomId = providedRoomId;
+                document.getElementById("chatTitle").innerText = "👥 " + currentFriend;
+            } else {
+                var roomArray = [clientId, currentFriend].sort();
+                currentRoomId = roomArray[0] + "_" + roomArray[1];
+                document.getElementById("chatTitle").innerText = currentFriend;
+            }
+
+            loadChats();
+            await fetch(`http://localhost:8000/read/${currentRoomId}/${clientId}`, { method: "POST" });
+
+            document.getElementById("chatPlaceholder").style.display = "none";
+            document.getElementById("chatArea").style.display = "flex";
+            document.getElementById("messages").innerHTML = "";
+            lastDateString = "";
+            cancelAction();
+            closeAllPanels(true);
+
+            if (ws) ws.close();
+            ws = new WebSocket(`ws://localhost:8000/ws/${currentRoomId}/${clientId}`);
+
+            ws.onmessage = async function (event) {
+                var messages = document.getElementById('messages');
+                try {
+                    var data = JSON.parse(event.data);
+
+                    if (data.type === "delete_message") {
+                        var msgRow = document.getElementById("msg_row_" + data.id);
+                        if (msgRow) msgRow.remove();
+                        return;
+                    }
+                    if (data.type === "edit_message") {
+                        var textContainer = document.getElementById("msg_text_" + data.id);
+                        if (textContainer) {
+                            textContainer.innerHTML = formatText(data.text);
+                            if (!document.getElementById("edited_" + data.id)) {
+                                var editedTag = document.createElement("span");
+                                editedTag.classList.add("edited-tag");
+                                editedTag.id = "edited_" + data.id;
+                                editedTag.innerText = "(изменено)";
+                                document.getElementById("msg_content_" + data.id).appendChild(editedTag);
+                            }
+                        }
+                        return;
+                    }
+                    if (data.type === "reaction") {
+                        var msgContentDiv = document.getElementById("msg_content_" + data.id);
+                        if (msgContentDiv) {
+                            var oldReactions = document.getElementById("reactions_" + data.id);
+                            if (oldReactions) oldReactions.remove();
+                            var newReactionsHtml = renderReactionsHtml(data.id, data.reactions);
+                            if (newReactionsHtml) msgContentDiv.insertAdjacentHTML('beforeend', newReactionsHtml);
+                        }
+                        return;
+                    }
+                    if (data.type === "status_event") {
+                        if (data.sender !== clientId) {
+                            var indicator = document.getElementById("typingIndicator");
+                            var prefix = isCurrentChatGroup ? data.sender + " " : "";
+                            if (data.action === "uploading") indicator.innerText = prefix + "передает файл...";
+                            else if (data.action === "recording") indicator.innerText = prefix + "пишет аудио...";
+                            else indicator.innerText = prefix + "печатает...";
+
+                            indicator.classList.add("active");
+                            clearTimeout(typingTimer);
+                            typingTimer = setTimeout(() => { indicator.classList.remove("active"); }, 2000);
+                        }
+                        return;
+                    }
+                    if (data.type === "read_receipt") {
+                        data.message_ids.forEach(id => {
+                            var tickSpan = document.getElementById("tick_" + id);
+                            if (tickSpan) { tickSpan.innerText = "✓✓"; tickSpan.classList.add("read"); }
+                        });
+                        return;
+                    }
+
+                    // ---> ОБРАБОТКА КОМАНД КИНОЗАЛА ОТ СЕРВЕРА С ПРОВЕРКОЙ ВРЕМЕНИ <---
+                    if (data.type === "wp_viewers") {
+                        // Важно! Превращаем всё в String для корректного сравнения
+                        if (activeCinemaMsgId && String(activeCinemaMsgId) === String(data.msg_id)) {
+                            updateCinemaViewers(data.viewers);
+                        }
+                        return;
+                    }
+                    if (data.type === "wp_command") {
+                        if (String(activeCinemaMsgId) === String(data.msg_id)) {
+                            executeCinemaCommand(data.action, data.time);
+                        }
+                        return;
+                    }
+
+                    var sender = data.sender;
+                    var fullMessageText = data.text;
+                    var msgDate = new Date(data.timestamp);
+                    var isRead = data.is_read;
+                    var msgId = data.id;
+                    var isEdited = data.is_edited;
+                    var replyTo = data.reply_to;
+                    var msgReactions = data.reactions || {};
+
+                    if (sender !== clientId) {
+                        fetch(`http://localhost:8000/read/${currentRoomId}/${clientId}`, { method: "POST" });
+                        var indicator = document.getElementById("typingIndicator");
+                        if (indicator) indicator.classList.remove("active");
+                    }
+
+                    var currentDateString = msgDate.toDateString();
+                    if (currentDateString !== lastDateString) {
+                        var dateDiv = document.createElement('div');
+                        dateDiv.classList.add('date-separator');
+                        var today = new Date(); var yesterday = new Date(); yesterday.setDate(today.getDate() - 1);
+                        if (currentDateString === today.toDateString()) dateDiv.innerText = "Сегодня";
+                        else if (currentDateString === yesterday.toDateString()) dateDiv.innerText = "Вчера";
+                        else dateDiv.innerText = msgDate.toLocaleDateString("ru-RU", { day: 'numeric', month: 'long' });
+                        messages.appendChild(dateDiv);
+                        lastDateString = currentDateString;
+                    }
+
+                    var rowDiv = document.createElement('div');
+                    rowDiv.classList.add('message-row');
+                    rowDiv.id = "msg_row_" + msgId;
+
+                    var avatarImg = document.createElement('img');
+                    avatarImg.classList.add('avatar', 'avatar-small');
+                    avatarImg.src = `https://ui-avatars.com/api/?name=${sender}&background=random&color=fff&size=100`;
+
+                    var messageDiv = document.createElement('div');
+                    messageDiv.classList.add('message');
+
+                    var contentDiv = document.createElement('div');
+                    contentDiv.id = "msg_content_" + msgId;
+
+                    var infoDiv = document.createElement('div');
+                    infoDiv.classList.add('message-info');
+                    infoDiv.innerText = msgDate.toLocaleTimeString("ru-RU", { hour: '2-digit', minute: '2-digit' });
+
+                    var isMediaMessage = isMediaLink(fullMessageText);
+
+                    messageDiv.oncontextmenu = function (e) { showContextMenu(e, msgId, fullMessageText, isMediaMessage, sender); };
+
+                    var addReactionBtn = document.createElement('div');
+                    addReactionBtn.classList.add('add-reaction-btn');
+                    addReactionBtn.innerText = "➕";
+                    addReactionBtn.onclick = function (e) { showReactionPicker(e, msgId); };
+
+                    if (sender === clientId) {
+                        rowDiv.classList.add('my-row');
+                        messageDiv.classList.add('my-message');
+                        rowDiv.appendChild(messageDiv);
+                        rowDiv.appendChild(avatarImg);
+
+                        var tickSpan = document.createElement('span');
+                        tickSpan.classList.add('tick');
+                        tickSpan.id = "tick_" + msgId;
+                        if (isRead === 1) { tickSpan.innerText = "✓✓"; tickSpan.classList.add("read"); }
+                        else { tickSpan.innerText = "✓"; }
+
+                        infoDiv.appendChild(tickSpan);
+                        messageDiv.appendChild(addReactionBtn);
+                    } else {
+                        rowDiv.classList.add('other-row');
+                        messageDiv.classList.add('other-message');
+                        if (isCurrentChatGroup) {
+                            var senderNameDiv = document.createElement('div');
+                            senderNameDiv.classList.add('group-sender-name');
+                            senderNameDiv.innerText = sender;
+                            messageDiv.appendChild(senderNameDiv);
+                        }
+                        rowDiv.appendChild(avatarImg);
+                        rowDiv.appendChild(messageDiv);
+                        messageDiv.appendChild(addReactionBtn);
+                    }
+
+                    if (replyTo) {
+                        var replyDiv = document.createElement('div');
+                        replyDiv.classList.add('reply-block');
+                        replyDiv.onclick = function (e) {
+                            e.stopPropagation();
+                            var targetRow = document.getElementById("msg_row_" + replyTo.id);
+                            if (targetRow) {
+                                targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                var targetBubble = targetRow.querySelector('.message');
+                                if (targetBubble) {
+                                    targetBubble.style.filter = "brightness(1.5)";
+                                    setTimeout(() => { targetBubble.style.filter = ""; }, 1000);
+                                }
+                            }
+                        };
+                        var replyName = document.createElement('div');
+                        replyName.classList.add('reply-name');
+                        replyName.innerText = replyTo.sender;
+                        var replyText = document.createElement('div');
+                        replyText.classList.add('reply-text');
+
+                        var textSnippet = replyTo.text.split("|||")[0];
+                        if (replyTo.text.startsWith("rutube|||")) {
+                            textSnippet = "▶️ RuTube Видео";
+                        } else if (isMediaLink(textSnippet)) {
+                            if (textSnippet.match(/\.(mp3|m4a|wav|ogg)(\?.*)?$/i) || textSnippet.includes("itunes.apple.com") || textSnippet.includes("mzstatic.com") || textSnippet.includes("voice_"))
+                                textSnippet = "🎵 Аудио/Голосовое";
+                            else if (textSnippet.includes("tenor.com") || textSnippet.includes("giphy.com"))
+                                textSnippet = "🎞 GIF";
+                            else
+                                textSnippet = "📷 Изображение";
+                        } else {
+                            textSnippet = textSnippet.replace(/$$([^$$]+)\]$.*?$/g, '$1').replace(/[*_~`]/g, '');
+                        }
+                        replyText.innerText = textSnippet;
+
+                        replyDiv.appendChild(replyName);
+                        replyDiv.appendChild(replyText);
+                        contentDiv.appendChild(replyDiv);
+                    }
+
+                    if (isMediaMessage) {
+                        if (fullMessageText.startsWith("rutube|||")) {
+                            var parts = fullMessageText.split("|||");
+                            var videoId = parts[1];
+                            var videoTitle = parts[2] || "Видео RuTube";
+                            var videoThumb = parts[3];
+
+                            // Проверка обложки
+                            if (!videoThumb || videoThumb === "undefined" || videoThumb === "null") {
+                                videoThumb = "https://via.placeholder.com/640x360/1a1a2e/00f2fe?text=RuTube";
+                            } else if (videoThumb.startsWith('//')) {
+                                videoThumb = 'https:' + videoThumb;
+                            }
+
+                            // Контейнер для сообщения с видео
+                            var rutubeContainer = document.createElement('div');
+                            rutubeContainer.style.display = "flex";
+                            rutubeContainer.style.flexDirection = "column";
+                            rutubeContainer.style.gap = "8px";
+                            rutubeContainer.style.marginTop = "5px";
+
+                            // Создаем фасад (превью)
+                            var facade = document.createElement('div');
+                            facade.classList.add('video-facade');
+
+                            var facadeImg = document.createElement('img');
+                            facadeImg.src = videoThumb;
+                            facadeImg.style.position = "absolute";
+                            facadeImg.style.top = "0";
+                            facadeImg.style.left = "0";
+                            facadeImg.style.width = "100%";
+                            facadeImg.style.height = "100%";
+                            facadeImg.style.objectFit = "cover";
+                            facadeImg.style.zIndex = "0";
+                            facadeImg.onerror = function () { this.src = "https://via.placeholder.com/640x360/1a1a2e/00f2fe?text=RuTube"; };
+
+                            facade.appendChild(facadeImg);
+
+                            var badge = document.createElement('div');
+                            badge.classList.add('facade-badge');
+                            badge.innerText = "RuTube";
+
+                            var playBtn = document.createElement('div');
+                            playBtn.classList.add('facade-play');
+                            playBtn.innerHTML = "▶";
+
+                            var infoDiv = document.createElement('div');
+                            infoDiv.classList.add('facade-info');
+                            var titleSpan = document.createElement('span');
+                            titleSpan.classList.add('facade-title');
+                            titleSpan.innerText = videoTitle;
+                            infoDiv.appendChild(titleSpan);
+
+                            facade.appendChild(badge);
+                            facade.appendChild(playBtn);
+                            facade.appendChild(infoDiv);
+
+                            // ---> КНОПКА ОТКРЫТИЯ КИНОЗАЛА <---
+                            var wpStartBtn = document.createElement('div');
+                            wpStartBtn.innerText = "🎬 Начать Watch Party";
+                            wpStartBtn.classList.add("btn-wp-start");
+
+                            // При клике открываем верхний кинозал
+                            wpStartBtn.onclick = function (e) {
+                                e.stopPropagation();
+                                openCinemaMode(msgId, videoId, videoTitle, true);
+                            };
+
+                            // При клике на картинку тоже открываем кинозал
+                            facade.onclick = function (e) {
+                                e.stopPropagation();
+                                openCinemaMode(msgId, videoId, videoTitle, true);
+                            };
+
+                            var watchBtn = document.createElement('a');
+                            watchBtn.href = `https://rutube.ru/video/${videoId}/`;
+                            watchBtn.target = "_blank";
+                            watchBtn.innerText = "🍿 Открыть на сайте (если не грузится)";
+                            watchBtn.style.display = "block";
+                            watchBtn.style.textAlign = "center";
+                            watchBtn.style.background = "rgba(255,255,255,0.1)";
+                            watchBtn.style.color = "#00f2fe";
+                            watchBtn.style.padding = "8px";
+                            watchBtn.style.borderRadius = "8px";
+                            watchBtn.style.textDecoration = "none";
+                            watchBtn.style.fontSize = "12px";
+                            watchBtn.style.fontWeight = "bold";
+                            watchBtn.style.transition = "0.2s";
+                            watchBtn.onmouseover = function () { this.style.background = "rgba(255,255,255,0.2)"; };
+                            watchBtn.onmouseout = function () { this.style.background = "rgba(255,255,255,0.1)"; };
+
+                            rutubeContainer.appendChild(facade);
+                            rutubeContainer.appendChild(wpStartBtn);
+                            rutubeContainer.appendChild(watchBtn);
+                            contentDiv.appendChild(rutubeContainer);
+
+                        } else {
+                            var parts = fullMessageText.split("|||");
+                            var rawMediaUrl = parts[0];
+                            var mediaTitle = parts[1];
+                            var mediaArtist = parts[2];
+                            var mediaCover = parts[3];
+
+                            var mediaUrl = rawMediaUrl.startsWith("http") ? rawMediaUrl : "http://localhost:8000" + rawMediaUrl;
+
+                            // ИСПРАВЛЕНА ПРОВЕРКА НА АУДИО
+                            if (mediaUrl.match(/\.(mp3|m4a|wav|ogg)(\?.*)?$/i) || mediaUrl.includes("itunes.apple.com") || mediaUrl.includes("mzstatic.com") || mediaUrl.includes("voice_")) {
+                                var customPlayer = createCustomAudioPlayer(mediaUrl, data.timestamp, mediaTitle, mediaArtist, mediaCover);
+                                contentDiv.appendChild(customPlayer);
+                            } else if (mediaUrl.match(/\.(mp4|webm|mov)(\?.*)?$/i)) {
+                                // ---> КИНОЗАЛ ДЛЯ ОБЫЧНЫХ ВИДЕО <---
+                                var wrap = document.createElement('div');
+                                wrap.style.display = "flex";
+                                wrap.style.flexDirection = "column";
+                                wrap.style.gap = "8px";
+                                wrap.style.marginTop = "5px";
+
+                                var vid = document.createElement('video');
+                                vid.src = mediaUrl;
+                                vid.controls = true;
+                                vid.style.maxWidth = "100%";
+                                vid.style.borderRadius = "12px";
+
+                                var wpStartBtn = document.createElement('div');
+                                wpStartBtn.innerText = "🎬 Начать Watch Party";
+                                wpStartBtn.classList.add("btn-wp-start");
+
+                                wpStartBtn.onclick = function (e) {
+                                    e.stopPropagation();
+                                    openCinemaMode(msgId, mediaUrl, "Видеофайл", false);
+                                };
+
+                                wrap.appendChild(vid);
+                                wrap.appendChild(wpStartBtn);
+                                contentDiv.appendChild(wrap);
+                            } else {
+                                var img = document.createElement('img');
+                                img.src = mediaUrl;
+                                img.classList.add('regular-img');
+                                img.onclick = function (e) {
+                                    e.stopPropagation();
+                                    openImageViewer(mediaUrl);
+                                };
+                                contentDiv.appendChild(img);
+                            }
+                        }
+                    } else {
+                        var textSpan = document.createElement("span");
+                        textSpan.id = "msg_text_" + msgId;
+                        textSpan.innerHTML = formatText(fullMessageText);
+                        contentDiv.appendChild(textSpan);
+                        if (isEdited) {
+                            var editedTag = document.createElement("span");
+                            editedTag.classList.add("edited-tag");
+                            editedTag.id = "edited_" + msgId;
+                            editedTag.innerText = "(изменено)";
+                            contentDiv.appendChild(editedTag);
+                        }
+                    }
+
+                    var initialReactions = renderReactionsHtml(msgId, msgReactions);
+                    if (initialReactions) contentDiv.insertAdjacentHTML('beforeend', initialReactions);
+
+                    messageDiv.appendChild(contentDiv);
+                    messageDiv.appendChild(infoDiv);
+                    messages.appendChild(rowDiv);
+                    messages.scrollTop = messages.scrollHeight;
+                    syncLocalButtons();
+                } catch (e) { console.error(e); }
+            };
+        }
+
+        function sendMessage() {
+            if (!ws) return;
+            var input = document.getElementById("messageText");
+            if (input.value.trim() === "") return;
+
+            if (input.value.startsWith("@pic ") || input.value.startsWith("@music ") || input.value.startsWith("@mov ")) return;
+
+            if (isEditing && selectedMsgId) {
+                ws.send(JSON.stringify({ type: "edit_message", id: selectedMsgId, text: input.value }));
+                cancelAction();
+            } else {
+                var payload = { text: input.value };
+                if (isReplying) payload.reply_to = { id: selectedMsgId, sender: selectedMsgSender, text: selectedMsgText };
+                ws.send(JSON.stringify(payload));
+                input.value = '';
+                cancelAction();
+            }
+            closeAllPanels();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === "Enter") sendMessage();
+        }
+
+        // === ОСТАЛЬНЫЕ ФУНКЦИИ (ГИФКИ, ЭМОДЗИ, ЗАПИСЬ АУДИО) ===
+
+        function toggleGifPanel() {
+            closeAllPanels();
+            var p = document.getElementById("gifPanel");
+            p.style.display = p.style.display === "flex" ? "none" : "flex";
+            if (p.style.display === "flex") {
+                document.getElementById("gifSearchInput").focus();
+                loadTrendingGifs();
+            }
+        }
+
+        function handleGifSearch(event) {
+            clearTimeout(gifSearchTimeout);
+            var q = event.target.value.trim();
+            gifSearchTimeout = setTimeout(() => {
+                if (q === "") loadTrendingGifs();
+                else fetchGifs(q);
+            }, 500);
+        }
+
+        async function loadTrendingGifs() {
+            var r = document.getElementById("gifResults");
+            r.innerHTML = "<div class='gif-loading'>Загрузка...</div>";
+            try {
+                var res = await fetch(`https://g.tenor.com/v1/trending?key=${tenorApiKey}&limit=16`);
+                var data = await res.json();
+                renderGifs(data.results);
+            } catch (e) { r.innerHTML = "Ошибка"; }
+        }
+
+        async function fetchGifs(q) {
+            var r = document.getElementById("gifResults");
+            r.innerHTML = "<div class='gif-loading'>Поиск...</div>";
+            try {
+                var res = await fetch(`https://g.tenor.com/v1/search?key=${tenorApiKey}&q=${encodeURIComponent(q)}&limit=16&locale=ru`);
+                var data = await res.json();
+                if (data.results.length === 0) r.innerHTML = "Пусто";
+                else renderGifs(data.results);
+            } catch (e) { r.innerHTML = "Ошибка"; }
+        }
+
+        function renderGifs(gifs) {
+            var r = document.getElementById("gifResults");
+            r.innerHTML = "";
+            gifs.forEach(gif => {
+                var imgUrl = gif.media[0].tinygif.url;
+                var sendUrl = gif.media[0].gif.url;
+                var img = document.createElement("img");
+                img.classList.add("gif-result-img");
+                img.src = imgUrl;
+                img.onclick = function () { sendMediaDirectly(sendUrl); };
+                r.appendChild(img);
+            });
+        }
+
+        function toggleEmojiPanel() {
+            closeAllPanels();
+            var p = document.getElementById("emojiPanel");
+            p.style.display = p.style.display === "flex" ? "none" : "flex";
+            if (p.style.display === "flex" && document.getElementById("emojiResults").innerHTML === "") renderEmojis();
+        }
+
+        function renderEmojis() {
+            var r = document.getElementById("emojiResults");
+            r.innerHTML = "";
+            emojiList.forEach(e => {
+                var s = document.createElement("span");
+                s.classList.add("emoji-item");
+                s.innerText = e;
+                s.onclick = function () { insertEmoji(e); };
+                r.appendChild(s);
+            });
+        }
+
+        function insertEmoji(e) {
+            var i = document.getElementById("messageText");
+            i.value += e;
+            i.focus();
+            handleInput(true);
+        }
+
+        async function toggleRecording() {
+            var micBtn = document.getElementById("micBtn");
+            if (!isRecording) {
+                try {
+                    var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = function (e) {
+                        audioChunks.push(e.data);
+                    };
+
+                    mediaRecorder.onstop = async function () {
+                        var audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        var formData = new FormData();
+                        formData.append("file", audioBlob, "voice_" + Date.now() + ".webm");
+                        try {
+                            var response = await fetch("http://localhost:8000/upload", { method: "POST", body: formData });
+                            var result = await response.json();
+                            var payload = { text: result.url };
+                            if (isReplying) payload.reply_to = { id: selectedMsgId, sender: selectedMsgSender, text: selectedMsgText };
+                            ws.send(JSON.stringify(payload));
+                            cancelAction();
+                        } catch (error) {
+                            alert("Ошибка отправки!");
+                        }
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    micBtn.classList.add("recording");
+                    micBtn.innerText = "⏹";
+                    document.getElementById("messageText").placeholder = "Захват аудиосигнала...";
+                    document.getElementById("messageText").disabled = true;
+                    sendTypingSignal('recording');
+                } catch (err) {
+                    alert("Одобрите доступ к микрофону!");
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                micBtn.classList.remove("recording");
+                micBtn.innerText = "🎤";
+                document.getElementById("messageText").placeholder = "Сообщение... (*курсив*, **жирный**, [имя](ссылка))";
+                document.getElementById("messageText").disabled = false;
+            }
+        }
+
+        function handleFileSelect() {
+            var fileInput = document.getElementById('fileInput');
+            selectedFile = fileInput.files[0];
+            if (!selectedFile) return;
+            showMediaPreview(selectedFile);
+        }
+
+        function cancelMedia() {
+            selectedFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('mediaPreviewScreen').style.display = 'none';
+            document.getElementById('previewVideo').pause();
+        }
+
+        async function confirmSendMedia() {
+            if (!ws || !selectedFile) return;
+            var formData = new FormData();
+            formData.append("file", selectedFile);
+            try {
+                var response = await fetch("http://localhost:8000/upload", { method: "POST", body: formData });
+                var result = await response.json();
+                var payload = { text: result.url };
+                if (isReplying) payload.reply_to = { id: selectedMsgId, sender: selectedMsgSender, text: selectedMsgText };
+                ws.send(JSON.stringify(payload));
+                cancelAction();
+            } catch (error) {
+                alert("Ошибка при передаче данных!");
+            }
+            cancelMedia();
+        }
+    </script>
+</body>
+
+</html>
